@@ -4,7 +4,12 @@ import { ArrowRight, BookOpen } from "lucide-react";
 interface StartScreenProps {
   initialNickname: string;
   initialConsent: boolean;
-  onBeginScreening: (nickname: string, consent: boolean) => void;
+  initialComicView: boolean;
+  onBeginScreening: (
+    nickname: string,
+    consent: boolean,
+    comicView: boolean
+  ) => void;
   onOpenReader: () => void;
   onOpenTestPage: () => void;
 }
@@ -18,12 +23,14 @@ const TASKS_PREVIEW = [
 export function StartScreen({
   initialNickname,
   initialConsent,
+  initialComicView,
   onBeginScreening,
   onOpenReader,
   onOpenTestPage,
 }: StartScreenProps) {
   const [nickname, setNickname] = useState(initialNickname);
   const [consent, setConsent] = useState(initialConsent);
+  const [comicView, setComicView] = useState(initialComicView);
   const [imgFailed, setImgFailed] = useState(false);
 
   const canStart = nickname.trim().length > 0 && consent;
@@ -31,7 +38,7 @@ export function StartScreen({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canStart) return;
-    onBeginScreening(nickname.trim(), consent);
+    onBeginScreening(nickname.trim(), consent, comicView);
   };
 
   return (
@@ -88,6 +95,23 @@ export function StartScreen({
                 this check, recorded audio and text may be sent to Google, Groq
                 or Sarvam for transcription or voice playback, and recorded
                 audio is not saved.
+              </span>
+            </label>
+
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border-warm bg-paper p-3.5 text-sm leading-relaxed text-ink">
+              <input
+                type="checkbox"
+                checked={comicView}
+                onChange={(e) => setComicView(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 rounded accent-sage"
+              />
+              <span>
+                <span className="font-semibold text-ink">Comic view</span>
+                <span className="mt-0.5 block text-xs text-ink-muted">
+                  Adds a quiet story theme with comic panels before and after
+                  each task and effort-only encouragement. Same words, passage,
+                  grid, recording, and scoring.
+                </span>
               </span>
             </label>
 

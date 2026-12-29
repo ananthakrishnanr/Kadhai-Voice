@@ -30,12 +30,14 @@ import {
 interface PassageTaskProps {
   modelState: ModelLoadState;
   pronDict: PronunciationDict;
+  comicView?: boolean;
   onComplete: (result: PassageTaskResult) => void;
 }
 
 export function PassageTask({
   modelState,
   pronDict,
+  comicView = false,
   onComplete,
 }: PassageTaskProps) {
   const [isRecording, setIsRecording] = useState(false);
@@ -390,10 +392,19 @@ export function PassageTask({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="rounded-2xl border border-border-warm bg-ivory p-6 sm:p-9">
+      <div
+        className={`rounded-2xl bg-ivory p-6 sm:p-9 ${
+          comicView
+            ? "border-2 border-border-warm"
+            : "border border-border-warm"
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
           <span>
-            Task 1 of 3 · Timed Passage{retriesUsed > 0 ? " · Retry" : ""}
+            {comicView
+              ? "Chapter 1 of 3 · Reading Passage"
+              : "Task 1 of 3 · Timed Passage"}
+            {retriesUsed > 0 ? " · Retry" : ""}
           </span>
           <span className="font-mono text-sm font-semibold text-ink tabular-nums">
             Time: {elapsedSeconds.toFixed(1)} s
@@ -567,7 +578,9 @@ export function PassageTask({
             <div>
               <h3 className="text-lg font-semibold text-ink">
                 {result.reliable
-                  ? "Passage scored"
+                  ? comicView
+                    ? "Chapter 1 finished"
+                    : "Passage scored"
                   : isLowCoverageOrSilent
                     ? "Not enough reliable data"
                     : needsRetry
@@ -576,29 +589,34 @@ export function PassageTask({
               </h3>
               <p className="mt-1 text-sm text-ink-muted">
                 {result.reliable
-                  ? `Read in ${result.elapsedSeconds.toFixed(1)} s · ${result.notSureCount} of ${result.totalCount} words marked Not sure (${Math.round(result.notSureRatio * 100)}%).`
+                  ? comicView
+                    ? "Thank you for reading the whole passage! You stayed with it right to the end."
+                    : `Read in ${result.elapsedSeconds.toFixed(1)} s · ${result.notSureCount} of ${result.totalCount} words marked Not sure (${Math.round(result.notSureRatio * 100)}%).`
                   : needsRetry
                     ? `${result.unreliableReason || "Not enough reliable data."} Please retry once in a quiet room.`
                     : `${result.unreliableReason || "Not enough reliable data."} This task will be shown as "Not enough reliable data" (never 0% or Below).`}
               </p>
-              {result.listener1Provider && result.listener1Model && (
-                <p className="mt-1 text-xs text-ink-muted">
-                  Transcribed with{" "}
-                  <span className="font-medium text-ink">
-                    {result.listener1Provider === "gemini"
-                      ? "Gemini"
-                      : result.listener1Provider === "groq"
-                        ? "Groq"
-                        : "Sarvam"}{" "}
-                    ({result.listener1Model}
-                    {result.listener1FallbackReason ? ", fallback" : ""}
-                    {result.listener1ChunksUsed && result.listener1ChunksUsed > 1
-                      ? `, ${result.listener1ChunksUsed} chunks`
-                      : ""}
-                    )
-                  </span>
-                </p>
-              )}
+              {!comicView &&
+                result.listener1Provider &&
+                result.listener1Model && (
+                  <p className="mt-1 text-xs text-ink-muted">
+                    Transcribed with{" "}
+                    <span className="font-medium text-ink">
+                      {result.listener1Provider === "gemini"
+                        ? "Gemini"
+                        : result.listener1Provider === "groq"
+                          ? "Groq"
+                          : "Sarvam"}{" "}
+                      ({result.listener1Model}
+                      {result.listener1FallbackReason ? ", fallback" : ""}
+                      {result.listener1ChunksUsed &&
+                      result.listener1ChunksUsed > 1
+                        ? `, ${result.listener1ChunksUsed} chunks`
+                        : ""}
+                      )
+                    </span>
+                  </p>
+                )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -617,7 +635,7 @@ export function PassageTask({
                   onClick={() => onComplete(result)}
                   className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-sage px-5 py-2.5 text-sm font-semibold text-ivory transition-colors hover:bg-sage-hover"
                 >
-                  Continue to Rapid Naming
+                  {comicView ? "Finish Chapter 1" : "Continue to Rapid Naming"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}

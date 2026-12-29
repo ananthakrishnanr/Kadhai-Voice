@@ -77,6 +77,7 @@ export default function App() {
   // Strictly in-session only (no localStorage, no saved audio).
   const [childNickname, setChildNickname] = useState("");
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [screeningComicView, setScreeningComicView] = useState(false);
   const [sessionKey, setSessionKey] = useState(0);
   const [sessionResults, setSessionResults] = useState<SessionResults | null>(
     null
@@ -230,9 +231,14 @@ export default function App() {
     }
   };
 
-  const handleBeginScreening = (nickname: string, consent: boolean) => {
+  const handleBeginScreening = (
+    nickname: string,
+    consent: boolean,
+    comicView: boolean
+  ) => {
     setChildNickname(nickname);
     setConsentAccepted(consent);
+    setScreeningComicView(comicView);
     setSessionResults(null);
     setSessionKey((k) => k + 1);
     setView("tasks");
@@ -259,7 +265,11 @@ export default function App() {
         }}
         onPrimaryAction={() => {
           if (view === "start" && childNickname.trim() && consentAccepted) {
-            handleBeginScreening(childNickname.trim(), consentAccepted);
+            handleBeginScreening(
+              childNickname.trim(),
+              consentAccepted,
+              screeningComicView
+            );
           } else {
             handleNewCheck();
           }
@@ -778,6 +788,7 @@ export default function App() {
           <StartScreen
             initialNickname={childNickname}
             initialConsent={consentAccepted}
+            initialComicView={screeningComicView}
             onBeginScreening={handleBeginScreening}
             onOpenReader={() => setView("reader")}
             onOpenTestPage={() => setView("test")}
@@ -791,6 +802,7 @@ export default function App() {
             dateFormatted={formatDateDDMMYYYY()}
             modelState={modelState}
             pronDict={pronDict}
+            comicView={screeningComicView}
             onFinish={handleScreeningComplete}
           />
         )}

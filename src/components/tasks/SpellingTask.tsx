@@ -23,6 +23,7 @@ import {
 } from "../../lib/apiSettings";
 
 interface SpellingTaskProps {
+  comicView?: boolean;
   onComplete: (result: SpellingTaskResult) => void;
 }
 
@@ -38,7 +39,10 @@ function pickBasicVoice(): SpeechSynthesisVoice | null {
   return voices.find((v) => v.lang.toLowerCase().startsWith("en")) || null;
 }
 
-export function SpellingTask({ onComplete }: SpellingTaskProps) {
+export function SpellingTask({
+  comicView = false,
+  onComplete,
+}: SpellingTaskProps) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<string[]>(() =>
     SPELLING_WORDS.map(() => "")
@@ -330,17 +334,51 @@ export function SpellingTask({ onComplete }: SpellingTaskProps) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="rounded-2xl border border-border-warm bg-ivory p-6 sm:p-10">
-        <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-          <span>Task 3 of 3 · Spelling</span>
+      <div
+        className={`rounded-2xl bg-ivory p-6 sm:p-10 ${
+          comicView
+            ? "border-2 border-border-warm"
+            : "border border-border-warm"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
+          <span>
+            {comicView ? "Chapter 3 of 3 · Spelling" : "Task 3 of 3 · Spelling"}
+          </span>
           <span className="font-mono tabular-nums">
             Word {index + 1} of {SPELLING_WORDS.length}
           </span>
         </div>
 
+        {comicView && (
+          <div
+            className="mt-4 flex items-center justify-center gap-2"
+            aria-label={`Word ${index + 1} of ${SPELLING_WORDS.length}`}
+          >
+            {SPELLING_WORDS.map((_, idx) => {
+              const attempted = idx < index;
+              const current = idx === index;
+              return (
+                <span
+                  key={idx}
+                  aria-hidden="true"
+                  className={`h-3 w-3 rounded-full ${
+                    attempted
+                      ? "border border-warn-ink/30 bg-warn-border"
+                      : current
+                        ? "border-2 border-sage bg-sage-soft"
+                        : "border border-border-warm bg-oat"
+                  }`}
+                />
+              );
+            })}
+          </div>
+        )}
+
         <p className="mt-2 text-sm text-ink-muted">
-          Listen to the word and ask the child to type it. Matching ignores
-          capital letters and extra spaces before or after the word.
+          {comicView
+            ? "Listen carefully and type your best try. You can replay any word as many times as you like."
+            : "Listen to the word and ask the child to type it. Matching ignores capital letters and extra spaces before or after the word."}
         </p>
 
         <div className="my-8 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-paper px-6 py-8">
@@ -351,7 +389,10 @@ export function SpellingTask({ onComplete }: SpellingTaskProps) {
             className="inline-flex min-h-[50px] items-center gap-2 rounded-lg bg-sage px-6 py-2.5 text-sm font-semibold text-ivory transition-colors hover:bg-sage-hover disabled:opacity-60"
           >
             {isLoadingAudio ? (
-              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              <Loader2
+                className={comicView ? "h-5 w-5" : "h-5 w-5 animate-spin"}
+                aria-hidden="true"
+              />
             ) : (
               <Volume2 className="h-5 w-5" aria-hidden="true" />
             )}
@@ -454,7 +495,9 @@ export function SpellingTask({ onComplete }: SpellingTaskProps) {
             >
               {index < SPELLING_WORDS.length - 1
                 ? "Next Word"
-                : "Finish & View Report"}
+                : comicView
+                  ? "Finish Chapter 3"
+                  : "Finish & View Report"}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>

@@ -23,10 +23,14 @@ import {
 } from "../../lib/apiSettings";
 
 interface RapidNamingTaskProps {
+  comicView?: boolean;
   onComplete: (result: RapidNamingTaskResult) => void;
 }
 
-export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
+export function RapidNamingTask({
+  comicView = false,
+  onComplete,
+}: RapidNamingTaskProps) {
   const [phase, setPhase] = useState<
     "ready" | "running" | "checking" | "transcription_failed" | "done"
   >("ready");
@@ -280,9 +284,19 @@ export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="rounded-2xl border border-border-warm bg-ivory p-6 sm:p-9">
+      <div
+        className={`rounded-2xl p-6 sm:p-9 ${
+          comicView
+            ? "border-2 border-border-warm bg-paper"
+            : "border border-border-warm bg-ivory"
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
-          <span>Task 2 of 3 · Rapid Naming</span>
+          <span>
+            {comicView
+              ? "Chapter 2 of 3 · Colour Squares"
+              : "Task 2 of 3 · Rapid Naming"}
+          </span>
           <span className="font-mono text-sm font-semibold text-ink tabular-nums">
             Time: {elapsedSeconds.toFixed(1)} s
           </span>
@@ -378,7 +392,9 @@ export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
               <button
                 type="button"
                 onClick={handleStart}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-sage px-6 py-2.5 text-sm font-semibold text-ivory transition-colors hover:bg-sage-hover"
+                className={`inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-sage px-6 py-2.5 text-sm font-semibold hover:bg-sage-hover ${
+                  comicView ? "text-paper" : "text-ivory transition-colors"
+                }`}
               >
                 <Play className="h-4 w-4" aria-hidden="true" />
                 Start Timer
@@ -390,7 +406,9 @@ export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
                 <button
                   type="button"
                   onClick={() => setErrorsCount((c) => c + 1)}
-                  className="inline-flex min-h-[56px] min-w-[210px] items-center justify-center gap-2 rounded-xl border border-warn-border bg-warn-bg px-6 py-3 text-base font-semibold text-warn-ink transition-transform active:scale-[0.98]"
+                  className={`inline-flex min-h-[56px] min-w-[210px] items-center justify-center gap-2 rounded-xl border border-warn-border bg-warn-bg px-6 py-3 text-base font-semibold text-warn-ink ${
+                    comicView ? "" : "transition-transform active:scale-[0.98]"
+                  }`}
                 >
                   Tap to Count Error
                   <span className="font-mono text-lg tabular-nums">
@@ -403,7 +421,9 @@ export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
                   disabled={errorsCount === 0}
                   onClick={() => setErrorsCount((c) => Math.max(0, c - 1))}
                   aria-label="Remove one error"
-                  className="inline-flex min-h-[48px] items-center gap-1 rounded-lg border border-border-warm bg-paper px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-oat disabled:opacity-40"
+                  className={`inline-flex min-h-[48px] items-center gap-1 rounded-lg border border-border-warm px-3.5 py-2 text-sm font-medium text-ink hover:bg-oat disabled:opacity-40 ${
+                    comicView ? "bg-oat" : "bg-paper transition-colors"
+                  }`}
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />1
                 </button>
@@ -411,7 +431,9 @@ export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
                 <button
                   type="button"
                   onClick={handleStop}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-sage px-6 py-2.5 text-sm font-semibold text-ivory transition-colors hover:bg-sage-hover"
+                  className={`inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-sage px-6 py-2.5 text-sm font-semibold hover:bg-sage-hover ${
+                    comicView ? "text-paper" : "text-ivory transition-colors"
+                  }`}
                 >
                   <Square className="h-4 w-4 fill-current" aria-hidden="true" />
                   Stop Timer
@@ -503,24 +525,31 @@ export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
           {phase === "done" && result && (
             <div className="w-full space-y-4">
               {result.reliable ? (
-                <div className="text-center text-sm text-ink">
-                  <span className="font-mono font-semibold tabular-nums">
-                    {result.elapsedSeconds.toFixed(1)} s
-                  </span>
-                  <span className="mx-2 text-ink-muted">·</span>
-                  <span className="font-mono font-semibold tabular-nums">
-                    {result.matchedColoursCount ?? RAN_GRID.length}/
-                    {RAN_GRID.length} colours matched
-                  </span>
-                  <span className="mx-2 text-ink-muted">·</span>
-                  <span className="font-mono font-semibold tabular-nums">
-                    {result.errorsCount}{" "}
-                    {result.errorsCount === 1 ? "error" : "errors"}
-                  </span>
-                  <span className="ml-1.5 text-xs text-ink-muted">
-                    (errors for information only)
-                  </span>
-                </div>
+                comicView ? (
+                  <p className="text-center text-sm font-medium text-ink">
+                    You named every square from start to finish! Nice steady
+                    focus.
+                  </p>
+                ) : (
+                  <div className="text-center text-sm text-ink">
+                    <span className="font-mono font-semibold tabular-nums">
+                      {result.elapsedSeconds.toFixed(1)} s
+                    </span>
+                    <span className="mx-2 text-ink-muted">·</span>
+                    <span className="font-mono font-semibold tabular-nums">
+                      {result.matchedColoursCount ?? RAN_GRID.length}/
+                      {RAN_GRID.length} colours matched
+                    </span>
+                    <span className="mx-2 text-ink-muted">·</span>
+                    <span className="font-mono font-semibold tabular-nums">
+                      {result.errorsCount}{" "}
+                      {result.errorsCount === 1 ? "error" : "errors"}
+                    </span>
+                    <span className="ml-1.5 text-xs text-ink-muted">
+                      (errors for information only)
+                    </span>
+                  </div>
+                )
               ) : (
                 <div className="rounded-xl border border-warn-border bg-warn-bg p-4 text-center">
                   <h3 className="text-base font-semibold text-warn-ink">
@@ -534,30 +563,35 @@ export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
                 </div>
               )}
 
-              {result.listener1Provider && result.listener1Model && (
-                <p className="text-center text-xs text-ink-muted">
-                  Transcribed with{" "}
-                  <span className="font-medium text-ink">
-                    {result.listener1Provider === "gemini"
-                      ? "Gemini"
-                      : result.listener1Provider === "groq"
-                        ? "Groq"
-                        : "Sarvam"}{" "}
-                    ({result.listener1Model}
-                    {result.listener1FallbackReason ? ", fallback" : ""}
-                    {result.listener1ChunksUsed && result.listener1ChunksUsed > 1
-                      ? `, ${result.listener1ChunksUsed} chunks`
-                      : ""}
-                    )
-                  </span>
-                </p>
-              )}
+              {!comicView &&
+                result.listener1Provider &&
+                result.listener1Model && (
+                  <p className="text-center text-xs text-ink-muted">
+                    Transcribed with{" "}
+                    <span className="font-medium text-ink">
+                      {result.listener1Provider === "gemini"
+                        ? "Gemini"
+                        : result.listener1Provider === "groq"
+                          ? "Groq"
+                          : "Sarvam"}{" "}
+                      ({result.listener1Model}
+                      {result.listener1FallbackReason ? ", fallback" : ""}
+                      {result.listener1ChunksUsed &&
+                      result.listener1ChunksUsed > 1
+                        ? `, ${result.listener1ChunksUsed} chunks`
+                        : ""}
+                      )
+                    </span>
+                  </p>
+                )}
 
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-border-warm bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-oat"
+                  className={`inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-border-warm px-4 py-2 text-sm font-medium text-ink hover:bg-oat ${
+                    comicView ? "bg-oat" : "bg-paper transition-colors"
+                  }`}
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   Retry
@@ -566,10 +600,14 @@ export function RapidNamingTask({ onComplete }: RapidNamingTaskProps) {
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-sage px-5 py-2.5 text-sm font-semibold text-ivory transition-colors hover:bg-sage-hover"
+                  className={`inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-sage px-5 py-2.5 text-sm font-semibold hover:bg-sage-hover ${
+                    comicView ? "text-paper" : "text-ivory transition-colors"
+                  }`}
                 >
                   {result.reliable
-                    ? "Continue to Spelling"
+                    ? comicView
+                      ? "Finish Chapter 2"
+                      : "Continue to Spelling"
                     : "Continue without time band"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
