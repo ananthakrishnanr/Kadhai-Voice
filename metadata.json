@@ -1,0 +1,6 @@
+{
+  "name": "Reading Check",
+  "description": "English-only early reading screening and learning aid for Indian children aged 8–10 with dual-listener speech scoring, Test Page, and Adaptive Reader.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

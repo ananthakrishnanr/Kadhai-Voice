@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f3eb;
+  --color-ivory: #fffdf9;
+  --color-oat: #ebe4d6;
+  --color-border-warm: #ddd5c7;
+  --color-ink: #242925;
+  --color-ink-muted: #5d635b;
+  --color-sage: #3f6b54;
+  --color-sage-hover: #2f5340;
+  --color-sage-soft: #e8f0eb;
+  --color-sage-border: #c5d6cc;
+  --color-pass-ink: #245c43;
+  --color-pass-bg: #e7f3ec;
+  --color-pass-border: #b8dac6;
+  --color-warn-ink: #80510a;
+  --color-warn-bg: #fbf2df;
+  --color-warn-border: #e5cb94;
+  --color-err-ink: #8f2324;
+  --color-err-bg: #fbeaea;
+  --color-err-border: #e5b7b8;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sage);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom accessible range slider styling */
+input[type="range"].reader-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-oat);
+  outline: none;
+}
+
+input[type="range"].reader-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  border: 2px solid var(--color-ivory);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(36, 41, 37, 0.25);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].reader-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  background: var(--color-sage-hover);
+}
+
+input[type="range"].reader-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  border: 2px solid var(--color-ivory);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(36, 41, 37, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
